@@ -7,3 +7,4 @@ three.min.js
 frames/
 out/
 *.log
+vendor/
