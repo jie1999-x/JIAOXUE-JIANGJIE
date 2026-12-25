@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>正方体截面是怎么长出来的 · 互动试卷</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #142624; overflow: hidden; }
+  #stage {
+    position: relative; width: 1440px; height: 1080px; overflow: hidden;
+    font-family: 'Noto Sans CJK SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  }
+
+  .desk {
+    position: absolute; inset: 0;
+    background: radial-gradient(118% 88% at 30% 6%, #1b3a42 0%, #142b33 38%, #0d1e25 72%, #071219 100%);
+  }
+  .desk::after {
+    content: ''; position: absolute; inset: 0; opacity: .16;
+    background: repeating-linear-gradient(93deg, rgba(120,214,214,.10) 0 2px, transparent 2px 12px),
+                repeating-linear-gradient(90deg, rgba(4,16,20,.42) 0 1px, transparent 1px 30px);
+  }
+
+  /* ---------- 试卷 ---------- */
+  .paper {
+    position: absolute; left: -24px; top: 8px; width: 1408px; height: 1016px;
+    background: linear-gradient(176deg, #f3fdfc 0%, #e8f9f8 55%, #daf3f2 100%);
+    transform-origin: 0 0;
+    box-shadow: 0 30px 70px rgba(10,32,29,.55), inset 0 0 110px rgba(131,193,189,.20);
+    overflow: hidden;
+  }
+  .paper::before {
+    content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 54px;
+    transform: translateX(-50%);
+    background: linear-gradient(90deg, transparent, rgba(89,149,144,.16) 40%, rgba(60,116,111,.30) 50%, rgba(89,149,144,.16) 60%, transparent);
+    pointer-events: none; z-index: 2;
+  }
+  .paper .seal {
+    position: absolute; left: 28px; top: 10px; bottom: 10px; width: 40px;
+    border-right: 1px dashed #98c4c1;
+    font-family: 'Noto Serif CJK SC', 'Songti SC', serif;
+    font-size: 15px; letter-spacing: 13px; color: #6ea6a1; writing-mode: vertical-rl;
+    padding-top: 40px; text-align: center;
+  }
+  .p-inner { position: absolute; left: 92px; right: 58px; top: 78px; bottom: 26px; z-index: 3; }
+  .p-head { text-align: center; }
+  .p-head h3 { font-family: 'Noto Serif CJK SC', 'Songti SC', serif; font-size: 20px; letter-spacing: 2px; color: #1e2827; font-weight: 700; }
+  .p-head h2 { font-family: 'Noto Serif CJK SC', 'Songti SC', serif; font-size: 46px; letter-spacing: 26px; color: #141b1b; margin: 8px 0 4px; text-indent: 26px; font-weight: 700; }
+  .p-head .meta { font-size: 13px; color: #556c6a; letter-spacing: .4px; }
+  .p-rule { height: 2px; background: #2c3534; margin: 13px 0 7px; }
+  .p-rule.thin { height: 1px; background: #96b7b5; margin: 5px 0 14px; }
+
+  .p-cols { display: flex; gap: 34px; }
+  .p-col { flex: 1; font-size: 15.2px; line-height: 2.02; color: #252d2d; }
+  .p-col .q { margin-bottom: 28px; }
+  .p-col .q b { font-weight: 700; }
+  .p-col .sub { color: #435352; font-size: 13.6px; margin-bottom: 10px; }
+  .p-col .qno { font-weight: 700; }
+  .qfig { display: block; margin: 4px 0 10px; }
+
+  /* ---------- 题签（在试卷内，随卷缩放） ---------- */
+  .tag {
+    position: absolute; display: inline-flex; align-items: center; gap: 8px;
+    background: linear-gradient(180deg, #7ffaf4, #33f6ec);
+    color: #123e3a; font-size: 16px; font-weight: 700; letter-spacing: .5px;
+    padding: 7px 15px 8px 14px; border-radius: 999px;
+    box-shadow: 0 7px 20px rgba(14,152,141,.34), inset 0 -3px 0 rgba(21,129,121,.14);
+    white-space: nowrap; transform: translate(-50%,-50%); z-index: 9;
+  }
+  .tag i {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 22px; height: 22px; border-radius: 50%; background: #e7fefd; color: #08b7ab;
+    font-style: normal; font-size: 17px; font-weight: 700; line-height: 1;
+  }
+
+  /* ---------- 顶部提示 ---------- */
+  .topbar {
+    position: absolute; left: 0; right: 0; top: 0; height: 54px; z-index: 40;
+    display: flex; align-items: center; gap: 16px; padding: 0 16px;
+  }
+  .pill {
+    display: inline-flex; align-items: center; gap: 9px;
+    background: linear-gradient(180deg, rgba(219,254,251,.97), rgba(177,252,246,.95));
+    border: 1px solid rgba(91,209,199,.7); border-radius: 999px;
+    padding: 8px 18px 9px; font-size: 14.5px; color: #1f5e58; font-weight: 600;
+    box-shadow: 0 4px 14px rgba(15,53,48,.26);
+  }
+  .pill b { color: #21cab6; font-weight: 800; }
+  .hintline { font-size: 13px; color: rgba(34,54,52,.55); letter-spacing: .6px; text-shadow: 0 1px 7px rgba(0,0,0,.55); }
+  .hintline em { font-style: normal; color: #30c3b5; font-weight: 700; }
+  .topright { margin-left: auto; display: flex; align-items: center; gap: 8px;
+    font-size: 13px; color: rgba(233,254,253,.94); text-shadow: 0 1px 7px rgba(0,0,0,.55); }
+  .topright .btn { padding: 5px 11px; border-radius: 8px; background: rgba(0,0,0,.3); border: 1px solid rgba(255,255,255,.24); }
+
+  #veil { position: absolute; inset: 0; z-index: 6; pointer-events: none;
+    background: radial-gradient(ellipse 820px 720px at 300px 666px, rgba(250,253,253,.95) 0%, rgba(249,252,252,.92) 52%, rgba(249,252,252,.78) 80%, rgba(249,252,252,.62) 100%);
+    opacity: 0; }
+  #shadow { position: absolute; left: 45px; top: 482px; width: 340px; height: 76px; border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(27,81,77,.58), rgba(27,81,77,.26) 58%, rgba(27,81,77,0));
+    filter: blur(7px); opacity: 0; z-index: 19; pointer-events: none; }
+  #glow { position: absolute; left: 85px; top: 486px; width: 262px; height: 64px; border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(129,250,243,.92), rgba(68,247,232,.34) 52%, rgba(49,246,227,0));
+    filter: blur(5px); opacity: 0; z-index: 19; pointer-events: none; }
+  #c3d { position: absolute; left: 0; top: 0; width: 1440px; height: 1080px; z-index: 20; pointer-events: none; }
+
+  .lab {
+    position: absolute; transform: translate(-50%,-50%); z-index: 22;
+    font-size: 16px; color: #e7fefd; letter-spacing: .5px; white-space: nowrap;
+    text-shadow: 0 2px 11px rgba(0,0,0,.9), 0 0 4px rgba(0,0,0,.95);
+    font-weight: 600;
+  }
+  /* 教学用顶点标注：字号按"手机上看视频也能读"定，压深色描边保证压在任何背景上都成立 */
+  .lab.pt {
+    color: #abfcf8; font-family: 'Noto Serif CJK SC', serif;
+    font-size: 34px; font-weight: 800; line-height: 1;
+    text-shadow: -2.6px -2.6px 0 rgba(6,16,15,.96), 2.6px -2.6px 0 rgba(6,16,15,.96),
+                 -2.6px 2.6px 0 rgba(6,16,15,.96), 2.6px 2.6px 0 rgba(6,16,15,.96),
+                 -2.6px 0 0 rgba(6,16,15,.96), 2.6px 0 0 rgba(6,16,15,.96),
+                 0 -2.6px 0 rgba(6,16,15,.96), 0 2.6px 0 rgba(6,16,15,.96),
+                 0 0 16px rgba(0,0,0,.8), 0 6px 20px rgba(0,0,0,.55);
+  }
+  .lab.pt.hot {
+    color: #ffffff;
+    transform: translate(-50%,-50%) scale(1.16);
+    text-shadow: -2.6px -2.6px 0 rgba(6,16,15,.96), 2.6px -2.6px 0 rgba(6,16,15,.96),
+                 -2.6px 2.6px 0 rgba(6,16,15,.96), 2.6px 2.6px 0 rgba(6,16,15,.96),
+                 -2.6px 0 0 rgba(6,16,15,.96), 2.6px 0 0 rgba(6,16,15,.96),
+                 0 -2.6px 0 rgba(6,16,15,.96), 0 2.6px 0 rgba(6,16,15,.96),
+                 0 0 18px rgba(116,249,242,.95), 0 0 34px rgba(77,248,235,.7);
+  }
+  .lab.chip {
+    padding: 9px 17px 10px; border-radius: 12px;
+    background: rgba(16,24,24,.9); border: 1px solid rgba(125,250,242,.6);
+    color: #abfcf7; font-size: 21px; font-weight: 600; letter-spacing: .5px;
+    box-shadow: 0 7px 26px rgba(0,0,0,.55);
+  }
+  .lab.chip b { color: #d8fdfc; }
+
+  /* ---------- 右侧面板 ---------- */
+  .panel {
+    position: absolute; left: 1006px; top: 16px; width: 416px; height: 908px; z-index: 30;
+    background: #f6fdfc; border-radius: 20px; padding: 13px 13px 11px;
+    box-shadow: 0 22px 56px rgba(7,24,22,.5), 0 0 0 1px rgba(255,255,255,.55) inset;
+    display: flex; flex-direction: column;
+  }
+  .p-top { display: flex; align-items: center; justify-content: space-between; padding: 2px 4px 7px; padding-right: 104px; }
+  .p-badge {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 5px;
+    border-radius: 8px; background: #e0f5f4; color: #267670; font-size: 12px; font-weight: 700; letter-spacing: .4px;
+  }
+  .p-badge::before { content: ''; width: 8px; height: 8px; border-radius: 2px; background: #34e8db; }
+  .p-score { font-size: 11.5px; color: #6e9895; }
+  .p-h1 {
+    font-family: 'Noto Serif CJK SC', 'Songti SC', serif;
+    font-size: 26px; letter-spacing: 1px; color: #16201f; font-weight: 700; padding: 2px 4px 6px;
+  }
+  .p-tabline { display: flex; align-items: center; gap: 8px; padding: 0 4px 8px; font-size: 11.5px; color: #688b89; }
+
+  .step { /* 步骤条在 JS 里被 .p-steps 包裹 */ }
+  .p-body { font-size: 12.5px; line-height: 1.82; color: #1f2928; padding: 0 4px 2px; }
+  .p-body b { font-weight: 700; }
+  .p-body .fig-mini { float: right; margin: 2px 0 4px 8px; }
+
+  .p-steps { padding: 9px 2px 5px; display: flex; flex-direction: column; gap: 6px; }
+  .p-steps .step {
+    display: flex; align-items: center; gap: 9px;
+    background: #e7f3f3; border: 1px solid #cae3e2; border-radius: 11px;
+    padding: 8px 10px; font-size: 12.5px; color: #2c3433;
+  }
+  .p-steps .step .n {
+    flex: 0 0 20px; height: 20px; border-radius: 6px; background: #fff; border: 1px solid #b3d7d5;
+    display: flex; align-items: center; justify-content: center; font-size: 11.5px; color: #4c7875; font-weight: 700;
+  }
+  .p-steps .step .t { flex: 1; }
+  .p-steps .step .badge { font-size: 10.5px; color: #628886; border: 1px solid #b9dcda; border-radius: 6px; padding: 2px 6px; }
+  .p-steps .step.on { background: linear-gradient(180deg, #aefcf7, #89faf1); border-color: #5be4da; box-shadow: 0 4px 14px rgba(27,183,172,.26); }
+  .p-steps .step.on .n { background: #fff; border-color: #61dbd2; color: #129f93; }
+  .p-steps .step.on .badge { background: #176a63; color: #bbfcf8; border-color: #176a63; }
+
+  .p-dark {
+    flex: 1; margin: 5px 0 0; border-radius: 14px; background: #0c181c;
+    padding: 11px 13px 10px; display: flex; flex-direction: column; overflow: hidden;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.05);
+  }
+  .d-tabs { display: flex; gap: 18px; font-size: 14px; color: #7a8a8a; padding-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,.09); }
+  .d-tabs .on { color: #78f9f0; font-weight: 700; }
+  .d-body { flex: 1; padding-top: 10px; font-size: 16px; line-height: 1.78; color: #c7d8d7; }
+  .d-body .sec { margin-bottom: 10px; }
+  .d-body .sec .h { color: #d5eeed; font-weight: 600; }
+  .d-body .sec .h .num { color: #78f9f0; }
+  .d-body .sec .c { color: #a9bbb9; font-size: 14px; line-height: 1.62; }
+  .d-body .sec .c i { color: #8ffaf3; font-style: normal; }
+
+  .p-foot { display: flex; align-items: center; gap: 8px; padding: 9px 2px 0; }
+  .p-foot .fbtn {
+    flex: 1; text-align: center; padding: 9px 0 10px; border-radius: 10px;
+    background: #e7f3f3; border: 1px solid #c6e1df; font-size: 12px; color: #384746;
+  }
+  .p-foot .fbtn.main { background: linear-gradient(180deg, #d6fdfb, #abfcf6); border-color: #75e1da; color: #186a63; font-weight: 700; }
+  .p-foot .fbtn.ico { flex: 0 0 66px; }
+
+  /* ---------- 字幕 ---------- */
+  .subs { position: absolute; left: 20px; bottom: 84px; width: 726px; z-index: 35; }
+  .sub {
+    display: flex; align-items: flex-start; gap: 10px;
+    background: rgba(250,253,253,.95); border-radius: 14px; padding: 13px 20px 15px 13px;
+    box-shadow: 0 16px 38px rgba(2,12,16,.55), inset 0 0 0 1px rgba(13,127,140,.22);
+    opacity: 0;
+  }
+  .sub .sn {
+    flex: 0 0 36px; height: 31px; border-radius: 8px; background: linear-gradient(180deg, #1ab4af, #0a8b90);
+    color: #ffffff; font-size: 16px; font-weight: 800; display: flex; align-items: center; justify-content: center;
+  }
+  .sub .st { font-size: 23px; line-height: 1.55; color: #12333a; letter-spacing: .3px; }
+  .sub .st em { font-style: normal; color: #0a8f95; font-weight: 800; }
+
+  /* ---------- 底部工具栏 ---------- */
+  .tools {
+    position: absolute; left: 16px; right: 16px; bottom: 12px; height: 64px; z-index: 38;
+    background: rgba(240,252,251,.95); border-radius: 14px;
+    box-shadow: 0 12px 32px rgba(4,16,14,.42), inset 0 0 0 1px rgba(255,255,255,.7);
+    display: flex; align-items: center; gap: 9px; padding: 0 14px;
+  }
+  .tb {
+    display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px 8px;
+    border-radius: 9px; font-size: 12.5px; color: #3b4a49; background: #e2f1f0; border: 1px solid #c7e2e0;
+    white-space: nowrap;
+  }
+  .tb.on { background: linear-gradient(180deg, #cffdfa, #a0fbf5); border-color: #79e3dc; color: #196c65; font-weight: 700; }
+  .tb .led { width: 7px; height: 7px; border-radius: 50%; background: #a5c8c5; }
+  .tb.on .led { background: #1ee9d7; box-shadow: 0 0 6px #2beddd; }
+  .tb .tg { width: 24px; height: 13px; border-radius: 999px; background: #bbd7d5; position: relative; }
+  .tb .tg::after { content: ''; position: absolute; left: 2px; top: 2px; width: 9px; height: 9px; border-radius: 50%; background: #fff; }
+  .tb.on .tg { background: #2beddd; }
+  .tb.on .tg::after { left: 13px; }
+  .tsep { width: 1px; height: 26px; background: #c1dfdd; margin: 0 3px; }
+  .tprog { flex: 1; display: flex; align-items: center; gap: 10px; padding-left: 4px; }
+  .tbar { position: relative; flex: 1; height: 5px; border-radius: 999px; background: #c7e5e3; }
+  .tbar .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: linear-gradient(90deg, #61f8ee, #1de7d2); }
+  .tbar .knob { position: absolute; top: 50%; width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 2px solid #27e8d5; transform: translate(-50%,-50%); }
+  .ttime { font-size: 12px; color: #516c6a; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  #dinput { -webkit-appearance: none; appearance: none; flex: 1; height: 5px; border-radius: 999px;
+    background: linear-gradient(90deg, #c7e5e3, #c7e5e3); outline: none; }
+  #dinput::-webkit-slider-thumb { -webkit-appearance: none; width: 15px; height: 15px; border-radius: 50%;
+    background: #fff; border: 2px solid #27e8d5; cursor: pointer; }
+  #dinput::-moz-range-thumb { width: 13px; height: 13px; border-radius: 50%; background: #fff; border: 2px solid #27e8d5; }
+  .tplay { width: 30px; height: 30px; border-radius: 50%; background: #e1f3f2; border: 1px solid #bedfdd; display: flex; align-items: center; justify-content: center; color: #3e6865; font-size: 12px; flex: 0 0 30px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="desk"></div>
+
+  <div class="paper" id="paper">
+    <div id="veil"></div>
+    <div class="seal">密封线内不要答题</div>
+    <div class="p-inner">
+      <div class="p-head">
+        <h3>2026 年普通高等学校招生全国统一考试</h3>
+        <h2>数 学</h2>
+        <p class="meta">本试卷共 4 页，22 小题，满分 150 分。考试用时 120 分钟。</p>
+      </div>
+      <div class="p-rule"></div>
+      <div class="p-cols">
+        <div class="p-col">
+          <p class="sub">三、解答题：本题共 6 小题，共 70 分。解答应写出文字说明、证明过程或演算步骤。</p>
+          <p class="q"><span class="qno">17.</span>（10 分）在四棱锥 P-ABCD 中，底面 ABCD 为矩形，PA ⊥ 底面 ABCD，PA = AB = 2，AD = 1，求二面角 P-BC-D 的余弦值。</p>
+          <p class="q"><span class="qno">18.</span>（12 分）如图，在棱长为 2 的正方体 <b>ABCD-A<sub>1</sub>B<sub>1</sub>C<sub>1</sub>D<sub>1</sub></b> 中，E、F、G 分别为棱 AB、BC、AA<sub>1</sub> 的中点。</p>
+          <p class="q">（1）求证：DB<sub>1</sub> ⊥ 平面 EFG；<br/>（2）求过 E、F、G 三点的截面面积；<br/>（3）求正方体的外接球半径。</p>
+          <svg class="qfig" width="210" height="150" viewBox="0 0 210 150" style="position:relative;left:120px">
+            <g stroke="#3a4746" stroke-width="1.2" fill="none">
+              <path d="M46 112 L136 112 L136 46 L46 46 Z"/>
+              <path d="M46 112 L82 88 L172 88 L136 112"/>
+              <path d="M136 112 L172 88 L172 22 L136 46"/>
+              <path d="M46 46 L82 22 L172 22 M82 22 L82 88"/>
+            </g>
+            <g fill="#2f3b3a" font-size="15" font-weight="700" font-family="serif">
+              <text x="30" y="120">A</text><text x="139" y="122">B</text><text x="142" y="44">C</text><text x="30" y="44">D</text>
+              <text x="26" y="18">A₁</text><text x="82" y="16">B₁</text><text x="177" y="18">C₁</text><text x="178" y="44">D₁</text>
+            </g>
+          </svg>
+          <p class="q"><span class="qno">19.</span>（12 分）已知函数 f(x) = e<sup>x</sup> - ax - 1（a ∈ R）。<br/>（1）讨论 f(x) 的单调性；<br/>（2）若 f(x) ≥ 0 恒成立，求 a 的值；<br/>（3）证明：(1 + 1/2)(1 + 1/4)…(1 + 1/2<sup>n</sup>) &lt; e（n ∈ N*）。</p>
+        </div>
+        <div class="p-col">
+          <p class="q"><span class="qno">20.</span>（12 分）已知数列 {a<sub>n</sub>} 满足 a<sub>1</sub> = 1，a<sub>n+1</sub> = 2a<sub>n</sub> + 3（n ∈ N*）。<br/>（1）证明：数列 {a<sub>n</sub> + 3} 是等比数列，并求 {a<sub>n</sub>} 的通项公式；<br/>（2）设 b<sub>n</sub> = n·a<sub>n</sub>，求数列 {b<sub>n</sub>} 的前 n 项和 T<sub>n</sub>。</p>
+          <p class="q"><span class="qno">21.</span>（12 分）已知椭圆 C: x²/a² + y²/b² = 1（a &gt; b &gt; 0）的离心率为 √3/2，且过点 (1, √3/2)。<br/>（1）求椭圆 C 的方程；<br/>（2）若直线 l 与椭圆 C 交于 A、B 两点，O 为坐标原点，且 OA ⊥ OB，求 O 到直线 l 距离的最大值。</p>
+          <svg class="qfig" width="230" height="148" viewBox="0 0 230 148">
+            <g stroke="#3a4746" stroke-width="1" fill="none">
+              <path d="M16 88 H214 M114 142 V8"/>
+              <ellipse cx="114" cy="88" rx="82" ry="45"/>
+              <path d="M114 88 L172 58" stroke-dasharray="3 3"/>
+            </g>
+            <g fill="#3a4746" font-size="10" font-family="serif">
+              <text x="216" y="92">x</text><text x="117" y="10">y</text><text x="98" y="100">O</text>
+              <text x="176" y="56">A</text><text x="198" y="86">B</text>
+            </g>
+          </svg>
+          <p class="q"><span class="qno">22.</span>（12 分）已知函数 f(x) = ln x - ax + 1。<br/>（1）讨论 f(x) 的零点个数；<br/>（2）若 f(x) ≤ 0 对任意 x &gt; 0 恒成立，求 a 的取值范围。</p>
+          <p class="sub">四、选考题：共 10 分。请考生在第 23、24 题中任选一题作答，如果多做，则按所做的第一题计分。</p>
+          <p class="q"><span class="qno">23.</span>（10 分）在直角坐标系 xOy 中，曲线 C 的参数方程为 x = 2cosθ，y = 2sinθ（θ 为参数）。以坐标原点为极点，x 轴正半轴为极轴建立极坐标系，求曲线 C 的极坐标方程。</p>
+          <p class="q"><span class="qno">24.</span>（10 分）已知 a、b、c 均为正数，且 a + b + c = 1，求证：a² + b² + c² ≥ 1/3。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="tag" id="tag18" style="left:612px;top:474px">18. 立体几何 <i>+</i></div>
+    <div class="tag" id="tag19" style="left:470px;top:902px">19. 导数与函数 <i>+</i></div>
+    <div class="tag" id="tag20" style="left:1192px;top:300px">20. 数列错位相减 <i>+</i></div>
+    <div class="tag" id="tag21" style="left:1108px;top:662px">21. 椭圆定点定直线 <i>+</i></div>
+  </div>
+
+  <div id="shadow"></div>
+  <div id="glow"></div>
+  <canvas id="c3d" width="1440" height="1080"></canvas>
+  <div id="labLayer"></div>
+
+  <div class="topbar" id="topbar">
+    <div class="pill">高考数学模拟卷 · <b>立体几何互动试卷</b>（4 选 1 题作答全互动）</div>
+    <div class="hintline">点击任意题目进入 <em>→</em> 智能互动 <em>→</em> 考点微视频讲解</div>
+    <div class="topright"><span class="btn">◀ 切换全屏</span></div>
+  </div>
+
+  <div class="panel" id="panel">
+    <div class="p-top">
+      <span class="p-badge">高考数学 · 第 18 题</span>
+      <span class="p-score">新题：12 分</span>
+    </div>
+    <div class="p-h1">立体几何截面与外接球</div>
+    <div class="p-tabline"><span style="letter-spacing:2px;color:#88b7b4">≡</span><span>题目</span><span style="color:#96bebc">·</span><span>3D 预览</span></div>
+
+    <div class="p-body">
+      <svg class="fig-mini" width="78" height="68" viewBox="0 0 78 68">
+        <g stroke="#578986" stroke-width="1" fill="none">
+          <path d="M14 52 L54 52 L54 22 L14 22 Z"/><path d="M14 52 L26 42 L66 42 L54 52"/>
+          <path d="M54 52 L66 42 L66 12 L54 22"/><path d="M14 22 L26 12 L66 12 M26 12 L26 42"/>
+        </g>
+        <g fill="#578986"><circle cx="14" cy="52" r="1.6"/><circle cx="54" cy="52" r="1.6"/><circle cx="26" cy="42" r="1.6"/></g>
+      </svg>
+      <b>18.</b> 如图，在棱长为 2 的正方体 ABCD-A<sub>1</sub>B<sub>1</sub>C<sub>1</sub>D<sub>1</sub> 中，E、F、G 分别为棱 AB、BC、AA<sub>1</sub> 的中点。
+    </div>
+
+    <div class="p-steps">
+      <div class="step" id="step1"><span class="n">1</span><span class="t">求证：DB₁ ⊥ 平面 EFG</span><span class="badge">结果展示</span></div>
+      <div class="step on" id="step2"><span class="n">2</span><span class="t">求过 E、F、G 三点的截面面积</span><span class="badge">拖动展示</span></div>
+      <div class="step" id="step3"><span class="n">3</span><span class="t">求正方体的外接球半径</span><span class="badge">拖动展示</span></div>
+    </div>
+
+    <div class="p-dark">
+      <div class="d-tabs"><span>题目</span><span class="on">解题过程</span></div>
+      <div class="d-body" id="dbody"></div>
+    </div>
+
+    <div class="p-foot">
+      <div class="fbtn">放回试卷</div>
+      <div class="fbtn">上一页</div>
+      <div class="fbtn main">下一页</div>
+      <div class="fbtn ico">⊙ 重置</div>
+    </div>
+  </div>
+
+  <div class="subs"><div class="sub" id="sub"><span class="sn" id="sn">01</span><span class="st" id="st"></span></div></div>
+
+  <div class="tools" id="tools">
+    <div class="tb on" id="tnarr"><span class="led"></span>整体讲解</div>
+    <div class="tb">3D 模型</div>
+    <div class="tsep"></div>
+    <div class="tb on"><span class="led"></span><span class="tg"></span>轴线</div>
+    <div class="tb on"><span class="led"></span><span class="tg"></span>标注</div>
+    <div class="tb" id="tcut"><span class="led"></span><span class="tg"></span>平行切片 d</div>
+    <div class="tb">全部同步</div>
+    <div class="tprog" id="tprog">
+      <div class="tbar"><div class="fill" id="pfill" style="width:0%"></div><div class="knob" id="pknob" style="left:0%"></div></div>
+      <span class="ttime" id="ptime">0.00 / 12 秒</span>
+      <div class="tplay" id="tplay">▶</div>
+    </div>
+    <div class="tprog" id="dprog" style="display:none">
+      <input id="dinput" type="range" min="-2.9" max="2.9" step="0.01" value="0" />
+      <span class="ttime" id="dval">d = 0.00</span>
+    </div>
+    <div class="tplay" id="treset">⊙</div>
+  </div>
+</div>
+
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
+<script type="module" src="./js/app.js"></script>
+</body>
+</html>
