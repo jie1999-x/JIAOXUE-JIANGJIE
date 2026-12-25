@@ -27,7 +27,7 @@ for t in 1.70 1.80 1.90 2.00 2.10; do ffmpeg -y -v error -ss $t -i /tmp/ref.mp4 
 
 逐帧记录：纸面元素、题图位置、模型出现/立起/离地的时刻、有无投影、相机是否推近、字幕节奏。
 
-### 2. 定页面骱架
+### 2. 定页面骨架
 
 单页 HTML，z-index 从小到大：木桌底 → 试卷（HTML 排版 + 印刷题图 `<svg class="qfig">`）→ CSS 投影/光晕 → WebGL canvas → 标签层 → 讲解面板 → 字幕条 → 工具栏。
 
